@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambient Cooks | Digital Cookbook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .ambient-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .ambient-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+        }
+        .ambient-input {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(8px);
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+        .ambient-input:focus {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: #94a3b8;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(226, 232, 240, 0.4);
+        }
+        .modal-enter {
+            animation: modalFade 0.3s ease-out;
+        }
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="text-slate-900 antialiased min-h-screen pb-20">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-slate-900 rounded-xl">
+                    <i data-lucide="chef-hat" class="text-white w-6 h-6"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                    Ambient <span class="text-slate-500 font-medium">Cooks</span>
+                </h1>
+            </div>
+            <div class="hidden md:block text-slate-500 font-medium italic">
+                Curated recipes for peaceful kitchens.
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 pt-12">
+        <!-- Hero & Search -->
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-slate-900 mb-8 tracking-tight">
+                Find your next culinary <span class="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">inspiration.</span>
+            </h2>
+            <div class="relative max-w-2xl mx-auto">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i data-lucide="search" class="h-5 w-5 text-slate-400"></i>
+                </div>
+                <input
+                    type="text"
+                    id="search-input"
+                    class="ambient-input w-full pl-12 pr-4 py-4 text-lg rounded-2xl"
+                    placeholder="Search for dishes, ingredients, or categories..."
+                >
+            </div>
+        </div>
+
+        <!-- Recipe Grid -->
+        <div id="recipe-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Cards will be injected here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden col-span-full py-20 text-center">
+            <div class="text-6xl mb-4">🥣</div>
+            <h3 class="text-xl font-semibold text-slate-800">No recipes found</h3>
+            <p class="text-slate-500">Try searching for something else.</p>
+        </div>
+    </main>
+
+    <!-- Modal Container -->
+    <div id="modal-container" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 sm:p-6">
+        <div id="modal-backdrop" class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
+        <div id="modal-content" class="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden modal-enter max-h-[90vh] overflow-y-auto">
+            <!-- Modal details will be injected here -->
+        </div>
+    </div>
+
+    <footer class="mt-20 text-center text-slate-400 text-sm">
+        <p>© 2026 Ambient Cooks. Crafted with love and light.</p>
+    </footer>
+
+    <script>
+        const recipes = [
+            {
+                id: '1',
+                title: 'Sun-Kissed Lemon Pasta',
+                description: 'A bright and zesty pasta dish that feels like a warm summer afternoon.',
+                prepTime: '20 min',
+                difficulty: 'Easy',
+                ingredients: ['Spaghetti', 'Lemon zest', 'Olive oil', 'Garlic', 'Parmesan', 'Fresh parsley'],
+                instructions: ['Boil pasta until al dente.', 'Sauté garlic in oil.', 'Toss with lemon and herbs.', 'Top with cheese.'],
+                category: 'Pasta',
+                gradient: 'from-yellow-200 to-amber-100'
+            },
+            {
+                id: '2',
+                title: 'Forest Mushroom Risotto',
+                description: 'Earthy mushrooms blended into a creamy, comforting rice base.',
+                prepTime: '45 min',
+                difficulty: 'Medium',
+                ingredients: ['Arborio rice', 'Mushrooms', 'Vegetable broth', 'Shallots', 'White wine'],
+                instructions: ['Sauté shallots and mushrooms.', 'Add rice and toast.', 'Deglaze with wine.', 'Gradually add broth.'],
+                category: 'Rice',
+                gradient: 'from-stone-300 to-emerald-100'
+            },
+            {
+                id: '3',
+                title: 'Velvet Tomato Soup',
+                description: 'A smooth, rich tomato soup paired best with a drizzle of cream.',
+                prepTime: '30 min',
+                difficulty: 'Easy',
+                ingredients: ['Roasted tomatoes', 'Basil', 'Onion', 'Cream', 'Vegetable stock'],
+                instructions: ['Roast veggies.', 'Blend with stock and basil.', 'Simmer with cream.', 'Season.'],
+                category: 'Soup',
+                gradient: 'from-orange-200 to-rose-100'
+            },
+            {
+                id: '4',
+                title: 'Emerald Green Shakshuka',
+                description: 'A fresh twist on the classic, using spinach and pesto.',
+                prepTime: '25 min',
+                difficulty: 'Easy',
+                ingredients: ['Eggs', 'Spinach', 'Pesto', 'Feta cheese', 'Green peppers'],
+                instructions: ['Sauté peppers and spinach.', 'Stir in pesto.', 'Crack eggs into wells.', 'Cover and cook.'],
+                category: 'Breakfast',
+                gradient: 'from-green-200 to-lime-100'
+            },
+            {
+                id: '5',
+                title: 'Midnight Berry Tart',
+                description: 'A dark, decadent tart filled with blackberries and lavender.',
+                prepTime: '60 min',
+                difficulty: 'Hard',
+                ingredients: ['Blackberries', 'Shortcrust pastry', 'Lavender honey', 'Custard'],
+                instructions: ['Bake pastry.', 'Fill with custard.', 'Top with berries.', 'Drizzle honey.'],
+                category: 'Dessert',
+                gradient: 'from-indigo-200 to-purple-100'
+            },
+            {
+                id: '6',
+                title: 'Golden Honey Glazed Salmon',
+                description: 'Succulent salmon fillet with a sweet and savory honey-soy glaze.',
+                prepTime: '15 min',
+                difficulty: 'Easy',
+                ingredients: ['Salmon', 'Honey', 'Soy sauce', 'Ginger', 'Sesame seeds'],
+                instructions: ['Mix glaze.', 'Sear salmon.', 'Add glaze until sticky.', 'Garnish.'],
+                category: 'Seafood',
+                gradient: 'from-orange-300 to-yellow-100'
+            },
+            {
+                id: '7',
+                title: 'Rustic Root Vegetable Roast',
+                description: 'A hearty medley of seasonal root vegetables roasted to perfection.',
+                prepTime: '40 min',
+                difficulty: 'Easy',
+                ingredients: ['Carrots', 'Parsnips', 'Potatoes', 'Rosemary', 'Olive oil'],
+                instructions: ['Chop veggies.', 'Toss with oil and herbs.', 'Spread on tray.', 'Roast until golden.'],
+                category: 'Vegetarian',
+                gradient: 'from-amber-200 to-orange-100'
+            },
+            {
+                id: '8',
+                title: 'Truffle Mac & Cheese',
+                description: 'An elevated classic with a hint of luxurious truffle oil.',
+                prepTime: '25 min',
+                difficulty: 'Medium',
+                ingredients: ['Macaroni', 'Gruyere', 'Cheddar', 'Truffle oil', 'Breadcrumbs'],
+                instructions: ['Make cheese sauce.', 'Mix with pasta.', 'Add truffle oil.', 'Broil with crumbs.'],
+                category: 'Comfort Food',
+                gradient: 'from-yellow-100 to-slate-200'
+            },
+            {
+                id: '9',
+                title: 'Spiced Moroccan Tagine',
+                description: 'A fragrant, slow-cooked stew with apricots and warm spices.',
+                prepTime: '90 min',
+                difficulty: 'Medium',
+                ingredients: ['Chickpeas', 'Dried apricots', 'Cumin', 'Coriander', 'Couscous'],
+                instructions: ['Sauté onions and spices.', 'Add chickpeas and fruit.', 'Simmer.', 'Serve over couscous.'],
+                category: 'Stew',
+                gradient: 'from-red-200 to-orange-100'
+            },
+            {
+                id: '10',
+                title: 'Cloud-Light Tiramisu',
+                description: 'An ethereal Italian dessert with coffee-soaked ladyfingers.',
+                prepTime: '30 min',
+                difficulty: 'Hard',
+                ingredients: ['Mascarpone', 'Espresso', 'Ladyfingers', 'Cocoa powder'],
+                instructions: ['Dip ladyfingers.', 'Whisk mascarpone.', 'Layer fingers and cream.', 'Dust and chill.'],
+                category: 'Dessert',
+                gradient: 'from-stone-200 to-amber-50'
+            }
+        ];
+
+        const grid = document.getElementById('recipe-grid');
+        const searchInput = document.getElementById('search-input');
+        const emptyState = document.getElementById('empty-state');
+        const modalContainer = document.getElementById('modal-container');
+        const modalContent = document.getElementById('modal-content');
+        const modalBackdrop = document.getElementById('modal-backdrop');
+
+        function renderRecipes(filtered) {
+            grid.innerHTML = '';
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filtered.forEach(recipe => {
+                    const card = document.createElement('div');
+                    card.className = 'ambient-card rounded-2xl overflow-hidden cursor-pointer';
+                    card.innerHTML = `
+                        <div class="h-48 bg-gradient-to-br ${recipe.gradient}"></div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-xl font-semibold text-slate-800">${recipe.title}</h3>
+                                <span class="px-2 py-1 text-xs font-medium bg-slate-100 text-slate-600 rounded-md">${recipe.category}</span>
+                            </div>
+                            <p class="text-slate-600 text-sm mb-4 line-clamp-2">${recipe.description}</p>
+                            <div class="flex items-center gap-4 text-slate-500 text-sm">
+                                <div class="flex items-center gap-1">
+                                    <i data-lucide="clock" class="w-4 h-4"></i>
+                                    <span>${recipe.prepTime}</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i data-lucide="bar-chart" class="w-4 h-4"></i>
+                                    <span>${recipe.difficulty}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    card.onclick = () => openModal(recipe);
+                    grid.appendChild(card);
+                });
+            }
+            lucide.createIcons();
+        }
+
+        function openModal(recipe) {
+            modalContent.innerHTML = `
+                <button onclick="closeModal()" class="absolute top-4 right-4 p-2 bg-white/80 backdrop-blur-md rounded-full shadow-md hover:bg-white transition-colors z-10">
+                    <i data-lucide="x" class="text-slate-600 w-5 h-5"></i>
+                </button>
+                <div class="flex flex-col md:flex-row">
+                    <div class="md:w-1/3 h-48 md:h-auto bg-gradient-to-br ${recipe.gradient}"></div>
+                    <div class="md:w-2/3 p-8">
+                        <div class="mb-6">
+                            <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2 block">${recipe.category}</span>
+                            <h2 class="text-3xl font-bold text-slate-800 mb-2">${recipe.title}</h2>
+                            <p class="text-slate-600 italic">${recipe.description}</p>
+                        </div>
+                        <div class="flex gap-6 mb-8 py-4 border-y border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="clock" class="text-slate-400 w-5 h-5"></i>
+                                <span class="text-slate-700 font-medium">${recipe.prepTime}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="bar-chart" class="text-slate-400 w-5 h-5"></i>
+                                <span class="text-slate-700 font-medium">${recipe.difficulty}</span>
+                            </div>
+                        </div>
+                        <div class="space-y-8">
+                            <section>
+                                <h3 class="flex items-center gap-2 mb-4 text-slate-800 font-semibold text-lg">
+                                    <i data-lucide="utensils" class="text-slate-400 w-5 h-5"></i> Ingredients
+                                </h3>
+                                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${recipe.ingredients.map(ing => `
+                                        <li class="flex items-center gap-3 text-slate-600">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span> ${ing}
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </section>
+                            <section>
+                                <h3 class="flex items-center gap-2 mb-4 text-slate-800 font-semibold text-lg">
+                                    <i data-lucide="list-ordered" class="text-slate-400 w-5 h-5"></i> Instructions
+                                </h3>
+                                <div class="space-y-4">
+                                    ${recipe.instructions.map((step, idx) => `
+                                        <div class="flex gap-4">
+                                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold">${idx + 1}</span>
+                                            <p class="text-slate-600 leading-relaxed">${step}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            `;
+            modalContainer.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            modalContainer.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        searchInput.oninput = (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = recipes.filter(r => 
+                r.title.toLowerCase().includes(term) || 
+                r.category.toLowerCase().includes(term) ||
+                r.ingredients.some(i => i.toLowerCase().includes(term))
+            );
+            renderRecipes(filtered);
+        };
+
+        modalBackdrop.onclick = closeModal;
+
+        // Initial Render
+        renderRecipes(recipes);
+        lucide.createIcons();
+    </script>
+</body>
+</html>
